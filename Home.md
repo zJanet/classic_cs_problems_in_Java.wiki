@@ -8,5 +8,14 @@ a sequence of numbers such that any number, except for the first and second, is 
 
 ## 1.1.1 A first recursion attempt 递归法
 **    a recursive method is a method that calls itself**
+**    infinite recursion/loop
 
-    `Fib1.java`
+    `Fib1.java` 
+
+## 1.1.2 utilizing base cases
+     compiler won't check infinite recursion, it's the duty of the programmer to avoid infinite recursion;
+     In a recursive function, a base case serves as a stopping point;
+     In the case of the Fibonacci sequence, neither 0 nor 1 is hte sum of the previous two numbers in the sequence. Let's try to specifying them as base cases
+
+    `Fib2.java` 
+     `if (n < 2) return n;`
