@@ -69,4 +69,11 @@ https://www.quora.com/What-is-the-difference-between-global-variables-and-instan
 
 > * Static variables are those variables which are declared inside the class with static keyword.
 
-> * Local variables are those variables which are declared inside method,constructor and block.
+> * Local variables are those variables which are declared inside method, constructor and block.
+
+
+
+
+## 1.2 Trivial compression
+_Compression_: is the act of taking data and encoding it (changing its form) in such a way that it takes up less space
+_Decompression_ : is reversing the process, returning the data to its original form
