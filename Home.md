@@ -77,3 +77,32 @@ https://www.quora.com/What-is-the-difference-between-global-variables-and-instan
 ## 1.2 Trivial compression
 _Compression_: is the act of taking data and encoding it (changing its form) in such a way that it takes up less space
 _Decompression_ : is reversing the process, returning the data to its original form
+
+data storage types use more bits than are strictly required for their contents. For instance, if a signed integer that will never exceed 32,767 is being stored as a 64-bit long in memory, it is being stored inefficiently. It could instead be stored as a 16 bit short. If millions of such numbers are being stored inefficiently, it can add up to megabytes of wasted space.
+
+In Java programming, the vast majority of Java code in the wild uses the 32-bit int type for storing integers. There is really nothing wrong with that for the vast majority of applications. However, if you are storing millions of integers, or you need integers of a certain precision, then it may be worth considering what the appropriate type for them is.
+
+* short 16-bit
+* int 32-bit
+* long 64-bit
+* char 16-bit
+
+### About binary
+**NOTE**  About binary, a bit is a single value that it either a 1 or a 0. A sequence of 1s and 0s is read in base 2 to represent a number. 
+You need to understand that the number of bits that a type stores determines how many different values it can represent. For example, 1 bit can represent two values (0 or 1), 2 bits can represent four values (00, 11, 01, 10), 3 bits can represent eight values, and so on.
+
+
+### compress a gene in DNA
+Each nucleotide can only be one of four values: A, C, G, T. Yet, if the gene is stored as a Java String, which can be though of as a collection of Unicode characters, each nucleotide will be represented by a character, which generally requires 16 bits of storage in Java (Java uses the UTF-16 encoding by default). In binary, just 2 bits are needed to store a type with four possible values:00, 11, 01, 10.
+Let assign A -> 00; C ->01; G->10; T->11, the storage required for a string of nucleotides can be reduced by 87.5% (from 16 bits to 2 bits per nucleotide).
+
+### bit string
+Instead of storing our nucleotides as a String, we can store them as a _bit string_.
+bit string: an arbitrary length sequence of 1s and 0s. 
+
+<img width="816" alt="Screen Shot 2023-03-11 at 11 38 30 AM" src="https://user-images.githubusercontent.com/50511849/224462967-29b5a6e9-c665-4e68-9a2c-0def93f4ca92.png">
+
+### BitSet
+The Java standard library contains an off-the-shelf construct for working with bit string of arbitrary length called BitSet.
+
+
