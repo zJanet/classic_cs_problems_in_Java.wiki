@@ -235,8 +235,150 @@ Writing a binary search function for a gene and a codon is not unlike writing on
 with some names and types changed inside linearContains() and binaryContains(), they can be generalized to work with almost any Java List.
 That is the power of writing code generically.
 
+*NOTE* The extends keyword in T extends Comparable<T> means that T must be a type that implements the Comparable interface.
 
 ## 2.2 Maze solving
+Finding a path through a maze is analogous to many common search problems in computer science.
+We can literally find a path through a maze, then, to illustrate the breadth-first search, depth-first-search, and A* algorithms.
+
+Our maze will be a two-dimensional grid of Cells. A Cell is an enum that knows how to turn itself into a String.
+We will need a way to refer to an individual location in the maze. This will be a class "MazeLocation", with properties representing the row and column of the location in question. However, the class will also need a way for instances of it to compare themselves for equality to other instances of the same type. 
+
+In Java, this is necessary to properly use several classes in the collections framework, like HashSet and HashMap. They use the methods equals() and hashCode() to avoid inserting duplicates, since they only allow unique instances. Likely, IDEs can autogenerate hashCode() and equals() for us. You need to specify in a dialog which instance variables go into evaluating equality.
+They will ensure two instances of MazeLocation with the same row and column are seen as equivalent to one another.
+
+### 2.2.1 Generating a random maze
+
+### 2.2.2 Miscellaneous maze minutiae
+It will be handy later to have a function that checks whether we have reached our goal during the search. In other words, we want to check whether a particular MazeLocation that the search has reached is the goal.
+
+
+Using a successors() function can find the possible next locations from a given MazeLocation. However, the successors() function will differ for every Maze because every Maze has a different size and set of walls. Therefore we will define it as a method on Maze.
+
+
+## 2.2.3 Depth-first search
+DFS: a search that goes as deeply as it can before backtracking to its last decision point if it reaches a dead end.
+
+We'll implement a generic depth-first search that can solve our maze problem. It will also be reusable for other problems.
+
+
+** STACKS
+The DFS search algorithm relies on a data structure known as stack. A stack is a data structure that operates under the LIFO principle.
+Stacks generally have at least two operations:
+* push() Places an item on top of the stack
+* pop() Removes the item from the top of the stack and returns it. 
+
+In other words, it enforces an ordering of removal on a list. The last item put into a stack must be the next item removed from a stack.
+
+
+### Node class
+use the Node class to keep track of how we got from one state to another state (or from one place to another place) as we search. You can think of a Node as a wrapper around a state. In the case of our maze-solving problem, those states are of type MazeLocation.
+
+* We'll call the Node that a state came from its parent
+* We'll also define our Node class as having _cost_ and _heuristic_ properties, so we can reuse it later in the A* algorithm.
+* A Node is Comparable by comparing the combination of its cost and heuristic.
+
+An in-progress DFS need to keep track of two data structures:
+* the stack of states (or "places") that we are considering searching, which we will call the frontier;
+* the set of states that we have already searched, which we will call explored
+
+
+As long as there are more states to visit in the frontier, DFS will keep checking whether they are the goal ( if a state is the goal, DFS will stop and return it) and adding their successors to the frontier; It will also mark each state that has already been searched as explored, so that the search does not get caught in a circle, reaching states that have prior visited states as successors.
+
+If the frontier is empty, it means there is nowhere left to search.
+
+
+
+public static <T> Node<T> dfs(T initial, Predicate<T> goalTest, Function<T, List<T>> successors)
+** NOTE ** The references of _goalTest_ and _successors_ function. This is another example of solving a problem generically. 
+These allow different functions to be plugged into dfs() for different applications.
+
+* A _goalTest_, being a Predicate<T>, is any function that takes a T (in our case, a MazeLocation) and returns a boolean.
+* _successors_ is any function that takes a T and returns a List of T 
+
+
+If dfs() is successful, it returns the Node encapsulating the goal state. The Path from the start to the goal can be reconstructed by working backward from this Node and its priors using the parent property.
+
+For display purposes, it will be useful to mark up the maze with the successful path, the start state, and the goal state. It will also be useful to be able to remove a path so that we can try different search algorithms on the same maze.
+
+### 2.2.4 Breadth-first search
+DFS traversal are usually not the shortest paths. BFS always finds the shortest path by systematically looking one layer of nodes father away from the start state in each iteration of the search. 
+
+In BFS, the closest elements to the starting location are searched first.
+
+
+** Queue
+Stack: LIFO, a queue is FIFO. 
+Queue has the same push() and pop() methods as a stack. The only that changes between a stack and a queue is that the queue removes item from the list at the opposite end from where it inserts them. This ensures that the oldest elements(the elements "waiting the longest) are always removed first.
+
+** NOTE
+several Java standard library classes implement Queue, e.g. LinkedList, but it does not have a Queue class, although it does have a Stack class. In the Java standard library's Queue interface, push() is called offer() and pop() is called poll().
+
+
+### The BFS Algorithm
+The algorithm for a BFS is identical to the algorithm for a DFS search, with the frontier changed from a stack to a queue. Changing the frontier from a stack to a queue changes the order in which states are searched and ensures that the states closest to the start state are searched first.
+
+different naming schemes between Java standard library's Stack class and Queue interface
+* push() and pop() -> offer() and poll()
+
+
+
+### 2.2.5 A* search
+As a BFS search does, an A* search aims to find the shortest path from start state to goal state. But unlike the preceding BFS implementation, an A* search uses a combination of cost function and a heuristic function to focus its search on pathways most likely to get to the goal quickly.
+
+The cost function, g(n) examines the cost to get to a particular state. In the case of our maze, this would be how many previous cells we had to go through to get to the cell in question. The heuristic function, h(n), gives an estimate of the cost to get from the state in question to the goal state. It can be proved that if h(n) is an _admissible heuristic_, the final path found will be optimal.
+
+An admissible heuristic is one that never overestimates the cost to reach the goal. On a two-dimensional plane, one example is a straight-line distance heuristic, because a straight line is always the shortest path.
+
+
+The total cost for any state being considered is f(n) = g(n) + h(n). When choosing the next state to explore from the frontier, an A* search picks the one with the lowest f(n). This is how it distinguishes itself from BFS and DFS.
+
+*PRIRITY QUEUES*
+To pick the state on the frontier with the lowest f(n), an A* search uses a priority queue as the data structure for its frontier. A priority queue keeps its elements in an internal order, such that the first element popped out is always the highest-priority element. (In our case, the highest-priority item is the one with the lowest f(n). Usually this means the internal use of binary heap, which results in O(lg n) pushes and O(lg n) pops.
+
+Java's standard library contains the PriorityQueue class, which has the same offer() and poll() methods as the Queue interface. Anything put into a Priority-Queue must be Comparable. To determine the priority of a particular element versus another of its kind, PriorityQueue compares them by using the compareTo() method. This is why we needed to implement it earlier. One Node is compared to another by looking at its respective f(n), which is simply the sum of the properties _cost_ and _heuristic_.
+
+* The A * Algorithm *
+To go from BFS to A*, we need to make several small modifications.
+* queue to priority queue: This way, the frontier will pop nodes with the lowest f(n)
+* explored set to a HashMap: A HashMap will allow us to keep track of the lowest cost g(n) of each node we may visit.
+
+For the sake of simplicity, the method astar() does not take a cost-calculation function as a parameter. Instead, we just consider every hop in our maze to be a cost of 1.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
