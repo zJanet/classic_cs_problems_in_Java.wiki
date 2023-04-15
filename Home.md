@@ -346,6 +346,50 @@ To go from BFS to A*, we need to make several small modifications.
 For the sake of simplicity, the method astar() does not take a cost-calculation function as a parameter. Instead, we just consider every hop in our maze to be a cost of 1.
 
 
+## 2.4 Real-world applications
+Knowing the correct search algorithm to apply to a data structure is essential for performance. For example, it would be very costly to use linear search, instead of binary search, on a sorted data structure.
+
+
+# Constraint-satisfaction problems (CSPs)
+CSPs are composed of variables with possible values that fall into ranges known as domains. Constraints between the variables must be satisfied in order for CSPs to be solved. Those three core concepts---variables, domains, and constraints
+
+Schedule problem: 
+* Variables: Mary, Joe, Sue
+* Domain: the domain for each variable may be their respective hours of availability
+* Constraint: Sue has to be at the meeting; at least two people must attend the meeting
+
+The usual technique for solving constraint satisfaction problems is to build a framework that incorporates a backtracking search and several heuristics to improve the performance of that search. 
+
+## 3.1 Building a constraint-satisfaction problem framework
+* Each constraint consists of the variables it constrains
+* a method that checks whether it is satisfied()
+
+Constraint.java
+Only abstract classes can have instance variables, since we have the _variables_ instance variable, we opted for an abstract class
+
+It uses generics to make itself flexible enough to work with any kind of variables and domain values (V keys and D domain values)
+`// V is the variable type, and D is the domain type
+public abstract class Constraint<V, D> {`
+
+
+The _variables_ collection is a List of variables
+`    // the variables that constraint is between
+    protected List<V> variables;`
+
+_domains_ is a Map mapping variables to lists of possible values (the domains of those variables)
+`public abstract boolean satisfied(Map<V, D> assignment);`
+
+_constraints_ is a Map that maps each variable to a List of the constraints imposed on it
+
+
+How do we know if a given configuration of variables and selected domain values satisfies the constraints?
+We will call such a given configuration an _assignment_. In other words, an assignment is a specific domain value selected for each variable.
+
+We need a function that checks every constraint for a given variable against an assignment to see if the variable's value in the assignment is consistent with the constraints. ==> consistent()
+
+
+
+
 
 
 
